@@ -1,0 +1,22 @@
+{
+  "name": "FocusTask Premium Task Manager",
+  "short_name": "FocusTask",
+  "description": "Capture, organize, and complete your tasks with zero distractions.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#06070a",
+  "theme_color": "#6366f1",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "type": "image/png",
+      "sizes": "192x192"
+    },
+    {
+      "src": "icon-512.png",
+      "type": "image/png",
+      "sizes": "512x512"
+    }
+  ]
+}

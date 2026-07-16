@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FocusTask - Premium Personal Task Manager</title>
+  <!-- SEO & Styling -->
+  <meta name="description" content="A premium, distraction-free, offline-first to-do list manager to capture tasks, subtasks, and reminders.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="manifest" href="manifest.json" id="manifest-placeholder">
+</head>
+<body class="dark-mode">
+
+  <!-- PIN Lock Overlay -->
+  <div id="pin-lock-overlay" class="pin-overlay">
+    <div class="pin-container">
+      <div class="pin-logo">
+        <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="lock-icon"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+      </div>
+      <h2>Enter Security PIN</h2>
+      <p class="pin-subtitle">Authentication required to access FocusTask</p>
+      
+      <div class="pin-dots">
+        <div class="pin-dot"></div>
+        <div class="pin-dot"></div>
+        <div class="pin-dot"></div>
+        <div class="pin-dot"></div>
+      </div>
+      
+      <div class="pin-error-msg" id="pin-error-msg">Incorrect PIN. Please try again.</div>
+
+      <div class="pin-keypad">
+        <button class="keypad-btn" data-val="1">1</button>
+        <button class="keypad-btn" data-val="2">2</button>
+        <button class="keypad-btn" data-val="3">3</button>
+        <button class="keypad-btn" data-val="4">4</button>
+        <button class="keypad-btn" data-val="5">5</button>
+        <button class="keypad-btn" data-val="6">6</button>
+        <button class="keypad-btn" data-val="7">7</button>
+        <button class="keypad-btn" data-val="8">8</button>
+        <button class="keypad-btn" data-val="9">9</button>
+        <button class="keypad-btn action" id="pin-cancel-btn">Esc</button>
+        <button class="keypad-btn" data-val="0">0</button>
+        <button class="keypad-btn action" id="pin-backspace-btn">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"></path><line x1="18" y1="9" x2="12" y2="15"></line><line x1="12" y1="9" x2="18" y2="15"></line></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- App Wrapper -->
+  <div class="app-layout">
+    
+    <!-- Sidebar -->
+    <aside class="app-sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="brand">
+          <div class="brand-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="feather-check-square"><polyline points="9 11 12 14 22 4"></polyline><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
+          </div>
+          <span>FocusTask</span>
+        </div>
+        <button class="mobile-toggle-close" id="sidebar-close-btn" aria-label="Close menu">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+
+      <!-- Quick Add Main Button -->
+      <div class="sidebar-action">
+        <button class="btn btn-primary btn-block btn-create-task" id="btn-sidebar-create">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+          <span>New Task</span>
+          <kbd class="shortcut-tag">N</kbd>
+        </button>
+      </div>
+
+      <!-- Main Navigation Filters -->
+      <nav class="sidebar-nav">
+        <div class="nav-section-title">Views</div>
+        <ul class="nav-list">
+          <li>
+            <button class="nav-item active" data-filter="all" id="nav-all">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9"></rect><rect x="14" y="3" width="7" height="5"></rect><rect x="14" y="12" width="7" height="9"></rect><rect x="3" y="16" width="7" height="5"></rect></svg>
+              <span>Inbox</span>
+              <span class="badge" id="badge-all">0</span>
+            </button>
+          </li>
+          <li>
+            <button class="nav-item" data-filter="today" id="nav-today">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+              <span>Today</span>
+              <span class="badge badge-today" id="badge-today">0</span>
+            </button>
+          </li>
+          <li>
+            <button class="nav-item" data-filter="upcoming" id="nav-upcoming">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+              <span>Upcoming</span>
+              <span class="badge" id="badge-upcoming">0</span>
+            </button>
+          </li>
+          <li>
+            <button class="nav-item nav-item-overdue" data-filter="overdue" id="nav-overdue">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+              <span>Overdue</span>
+              <span class="badge badge-overdue" id="badge-overdue">0</span>
+            </button>
+          </li>
+          <li>
+            <button class="nav-item" data-filter="completed" id="nav-completed">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+              <span>Completed</span>
+              <span class="badge" id="badge-completed">0</span>
+            </button>
+          </li>
+        </ul>
+
+        <!-- Custom Labels Filter -->
+        <div class="sidebar-divider"></div>
+        <div class="nav-section-header">
+          <span class="nav-section-title">Labels</span>
+          <button class="btn-icon" id="btn-manage-labels" title="Manage Labels" aria-label="Manage Labels">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+          </button>
+        </div>
+        <ul class="nav-list" id="sidebar-labels-list">
+          <!-- Dynamic Labels generated via JS -->
+        </ul>
+      </nav>
+
+      <!-- Sidebar Footer Settings -->
+      <div class="sidebar-footer">
+        <button class="footer-btn" id="btn-settings" title="Settings" aria-label="Settings">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+          <span>Settings</span>
+        </button>
+        <div class="network-badge" id="network-status">
+          <span class="status-dot online"></span>
+          <span id="network-text">Online</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace Content -->
+    <main class="app-content">
+      
+      <!-- Top Workspace Bar -->
+      <header class="content-header">
+        <div class="header-left">
+          <button class="mobile-toggle-btn" id="sidebar-open-btn" aria-label="Open menu">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+          </button>
+          <h1 id="view-title">Inbox</h1>
+        </div>
+        
+        <div class="header-right">
+          <!-- Search tasks -->
+          <div class="search-wrapper">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="search-icon"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            <input type="text" id="task-search-input" placeholder="Search tasks..." aria-label="Search tasks">
+            <kbd class="shortcut-tag search-shortcut">/</kbd>
+          </div>
+
+          <!-- View Controls: List vs Kanban Board -->
+          <div class="view-toggles">
+            <button class="view-toggle-btn active" id="view-toggle-list" title="List View" aria-label="List View">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>
+            </button>
+            <button class="view-toggle-btn" id="view-toggle-board" title="Board View" aria-label="Board View">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line><line x1="2" y1="20" x2="22" y2="20"></line></svg>
+            </button>
+          </div>
+
+          <!-- Sort dropdown -->
+          <div class="sort-wrapper">
+            <select id="sort-tasks-select" class="select-input" aria-label="Sort tasks">
+              <option value="dueDate">Due Date</option>
+              <option value="priority">Priority</option>
+              <option value="title">Title</option>
+              <option value="created">Created Date</option>
+            </select>
+          </div>
+        </div>
+      </header>
+
+      <!-- View Containers -->
+      <div class="workspace-viewport">
+        
+        <!-- List View -->
+        <div id="list-view-container" class="view-container active">
+          <!-- Overdue Section -->
+          <section class="task-section overdue-section" id="section-overdue">
+            <h2 class="section-title">
+              <span class="title-text">Overdue</span>
+              <span class="section-count" id="count-overdue">0</span>
+            </h2>
+            <div class="task-list-nodes" id="list-overdue"></div>
+          </section>
+
+          <!-- Today Section -->
+          <section class="task-section" id="section-today">
+            <h2 class="section-title">
+              <span class="title-text">Today</span>
+              <span class="section-count" id="count-today">0</span>
+            </h2>
+            <div class="task-list-nodes" id="list-today"></div>
+          </section>
+
+          <!-- Upcoming Section -->
+          <section class="task-section" id="section-upcoming">
+            <h2 class="section-title">
+              <span class="title-text">Upcoming</span>
+              <span class="section-count" id="count-upcoming">0</span>
+            </h2>
+            <div class="task-list-nodes" id="list-upcoming"></div>
+          </section>
+
+          <!-- No Due Date Section (Displayed under Upcoming) -->
+          <section class="task-section" id="section-nodue">
+            <h2 class="section-title">
+              <span class="title-text">No Due Date</span>
+              <span class="section-count" id="count-nodue">0</span>
+            </h2>
+            <div class="task-list-nodes" id="list-nodue"></div>
+          </section>
+
+          <!-- Completed Section -->
+          <section class="task-section completed-section" id="section-completed">
+            <h2 class="section-title">
+              <span class="title-text">Completed</span>
+              <span class="section-count" id="count-completed">0</span>
+            </h2>
+            <div class="task-list-nodes" id="list-completed"></div>
+          </section>
+
+          <!-- Empty State -->
+          <div id="list-empty-state" class="empty-state">
+            <div class="empty-icon">
+              <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+            </div>
+            <h3>All caught up!</h3>
+            <p>You have no pending tasks in this view. Enjoy your day!</p>
+            <button class="btn btn-primary btn-create-task">Create a Task</button>
+          </div>
+        </div>
+
+        <!-- Board View (Kanban) -->
+        <div id="board-view-container" class="view-container">
+          <div class="kanban-board">
+            
+            <!-- Pending Column -->
+            <div class="kanban-column" id="col-pending" data-status="pending">
+              <div class="column-header">
+                <span class="status-indicator pending"></span>
+                <h3>Pending</h3>
+                <span class="column-count" id="board-count-pending">0</span>
+              </div>
+              <div class="kanban-cards-container" id="board-pending"></div>
+            </div>
+
+            <!-- In Progress Column -->
+            <div class="kanban-column" id="col-progress" data-status="progress">
+              <div class="column-header">
+                <span class="status-indicator progress"></span>
+                <h3>In Progress</h3>
+                <span class="column-count" id="board-count-progress">0</span>
+              </div>
+              <div class="kanban-cards-container" id="board-progress"></div>
+            </div>
+
+            <!-- Completed Column -->
+            <div class="kanban-column" id="col-completed" data-status="completed">
+              <div class="column-header">
+                <span class="status-indicator completed"></span>
+                <h3>Completed</h3>
+                <span class="column-count" id="board-count-completed">0</span>
+              </div>
+              <div class="kanban-cards-container" id="board-completed"></div>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- MODAL: Create & Edit Task -->
+  <div id="task-modal" class="modal-overlay">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="task-modal-title">Create Task</h2>
+        <button class="modal-close-btn" id="task-modal-close" aria-label="Close modal">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <form id="task-form" class="modal-body">
+        <input type="hidden" id="task-edit-id">
+        
+        <!-- Task Title -->
+        <div class="form-group">
+          <label for="task-title-input" class="required-label">Title</label>
+          <input type="text" id="task-title-input" class="text-input" placeholder="What needs to be done?" required autofocus>
+        </div>
+
+        <!-- Task Description -->
+        <div class="form-group">
+          <label for="task-desc-input">Description</label>
+          <textarea id="task-desc-input" class="text-input textarea-input" placeholder="Add some details..." rows="3"></textarea>
+        </div>
+
+        <!-- Due Date & Priority Grid -->
+        <div class="form-row">
+          <div class="form-group flex-1">
+            <label for="task-date-input">Due Date & Time</label>
+            <input type="datetime-local" id="task-date-input" class="text-input">
+          </div>
+          <div class="form-group flex-1">
+            <label>Priority</label>
+            <div class="priority-btn-group" role="radiogroup" aria-label="Priority level">
+              <button type="button" class="priority-btn low" data-priority="low" role="radio" aria-checked="false">Low</button>
+              <button type="button" class="priority-btn medium active" data-priority="medium" role="radio" aria-checked="true">Medium</button>
+              <button type="button" class="priority-btn high" data-priority="high" role="radio" aria-checked="false">High</button>
+            </div>
+            <input type="hidden" id="task-priority-value" value="medium">
+          </div>
+        </div>
+
+        <!-- Labels Custom Multi-select -->
+        <div class="form-group">
+          <label>Labels</label>
+          <div class="labels-multi-select">
+            <div class="selected-labels-container" id="form-selected-labels">
+              <!-- Inline display of selected labels -->
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-toggle-labels-dropdown">
+              Add Label
+              <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </button>
+            <div class="labels-dropdown-menu" id="form-labels-dropdown">
+              <!-- Available labels with checkmarks -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Reminder Lead Time Selection -->
+        <div class="form-row">
+          <div class="form-group flex-1">
+            <label for="task-reminder-select">Reminder Lead Time</label>
+            <select id="task-reminder-select" class="select-input">
+              <option value="-1">None</option>
+              <option value="0">At due time</option>
+              <option value="10">10 minutes before</option>
+              <option value="60">1 hour before</option>
+              <option value="1440">1 day before</option>
+            </select>
+          </div>
+          
+          <div class="form-group flex-1" id="field-task-status" style="display: none;">
+            <label for="task-status-select">Status</label>
+            <select id="task-status-select" class="select-input">
+              <option value="pending">Pending</option>
+              <option value="progress">In Progress</option>
+              <option value="completed">Completed</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Subtasks Builder Section -->
+        <div class="form-group subtasks-form-section">
+          <label>Subtasks</label>
+          <div class="subtask-progress-bar-container" id="subtask-progress-box" style="display: none;">
+            <div class="subtask-progress-text" id="subtask-progress-lbl">0 of 0 subtasks completed</div>
+            <div class="progress-track">
+              <div class="progress-fill" id="subtask-progress-bar" style="width: 0%;"></div>
+            </div>
+          </div>
+          <div class="subtask-input-row">
+            <input type="text" id="new-subtask-title" class="text-input" placeholder="Add a subtask checklist item...">
+            <button type="button" class="btn btn-secondary" id="btn-add-subtask">Add</button>
+          </div>
+          <ul class="subtasks-edit-list" id="form-subtasks-list">
+            <!-- Dynamic Subtasks checklist goes here -->
+          </ul>
+        </div>
+
+        <!-- Change History Log (only for editing) -->
+        <div class="form-group history-log-section" id="task-history-section" style="display: none;">
+          <label>Task History Log</label>
+          <ul class="history-list" id="task-history-list">
+            <!-- Filled dynamically -->
+          </ul>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="btn-task-cancel">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="btn-task-submit">Create Task</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Manage Custom Labels -->
+  <div id="labels-modal" class="modal-overlay">
+    <div class="modal-card modal-card-sm">
+      <div class="modal-header">
+        <h2>Manage Custom Labels</h2>
+        <button class="modal-close-btn" id="labels-modal-close" aria-label="Close modal">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        
+        <!-- Add New Label -->
+        <form id="new-label-form" class="label-create-box">
+          <div class="form-group flex-1">
+            <input type="text" id="new-label-name" class="text-input" placeholder="Label name (e.g. Finance)" required>
+          </div>
+          <div class="color-picker-wrapper">
+            <input type="color" id="new-label-color" value="#6366f1" title="Choose color">
+          </div>
+          <button type="submit" class="btn btn-primary">Create</button>
+        </form>
+
+        <div class="labels-list-title">Existing Labels</div>
+        <ul class="labels-edit-grid" id="labels-edit-list">
+          <!-- Dynamic editable labels -->
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Postpone/Snooze Options -->
+  <div id="postpone-modal" class="modal-overlay">
+    <div class="modal-card modal-card-sm">
+      <div class="modal-header">
+        <h2>Postpone Task</h2>
+        <button class="modal-close-btn" id="postpone-modal-close" aria-label="Close modal">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-desc">Delay this task and keep your schedule clean:</p>
+        <input type="hidden" id="postpone-task-id">
+        <div class="postpone-options-grid">
+          <button class="btn btn-secondary postpone-opt-btn" data-time="1h">Snooze 1 Hour</button>
+          <button class="btn btn-secondary postpone-opt-btn" data-time="3h">Snooze 3 Hours</button>
+          <button class="btn btn-secondary postpone-opt-btn" data-time="tomorrow">Tomorrow Morning</button>
+          <button class="btn btn-secondary postpone-opt-btn" data-time="nextweek">Next Week</button>
+        </div>
+        
+        <div class="custom-postpone-box">
+          <div class="labels-list-title">Custom Due Date & Time</div>
+          <div class="form-row">
+            <input type="datetime-local" id="postpone-custom-date" class="text-input flex-1">
+            <button class="btn btn-primary" id="btn-postpone-custom-submit">Reschedule</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Settings -->
+  <div id="settings-modal" class="modal-overlay">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>Application Settings</h2>
+        <button class="modal-close-btn" id="settings-modal-close" aria-label="Close modal">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <div class="modal-body settings-body-scroll">
+        
+        <!-- PIN Security Settings -->
+        <section class="settings-section">
+          <h3>Security PIN Lock</h3>
+          <p class="settings-desc">Require a 4-digit PIN to access the application on launch or after 2 minutes of idle time.</p>
+          
+          <div class="setting-toggle-row">
+            <label for="toggle-pin-lock" class="toggle-switch-label">Enable PIN Lock</label>
+            <label class="switch">
+              <input type="checkbox" id="toggle-pin-lock">
+              <span class="slider round"></span>
+            </label>
+          </div>
+
+          <div id="pin-change-fields" class="pin-inputs-drawer" style="display: none;">
+            <div class="form-group">
+              <label for="settings-pin-input">Set 4-Digit PIN</label>
+              <input type="password" id="settings-pin-input" class="text-input" placeholder="####" maxlength="4" pattern="[0-9]*" inputmode="numeric">
+            </div>
+            <div class="form-group">
+              <label for="settings-pin-confirm">Confirm 4-Digit PIN</label>
+              <input type="password" id="settings-pin-confirm" class="text-input" placeholder="####" maxlength="4" pattern="[0-9]*" inputmode="numeric">
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-save-pin">Save PIN Code</button>
+            <div class="settings-error-msg" id="settings-pin-error"></div>
+          </div>
+        </section>
+
+        <!-- Notification Settings -->
+        <section class="settings-section">
+          <h3>System Notifications</h3>
+          <p class="settings-desc">Receive OS desktop banners and in-app alerts at task due times based on configured lead times.</p>
+          
+          <div class="setting-toggle-row">
+            <span>Browser Notification Permissions</span>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-request-notification-permission">
+              Request Access
+            </button>
+          </div>
+          <div class="settings-info-text" id="notification-permission-status">
+            Permission Status: Default (Not Asked Yet)
+          </div>
+        </section>
+
+        <!-- Backup and Reset Data -->
+        <section class="settings-section">
+          <h3>Data Management</h3>
+          <p class="settings-desc">Export your current workspace tasks and labels, import backups, or clear all application data.</p>
+          
+          <div class="settings-btn-actions">
+            <button type="button" class="btn btn-secondary" id="btn-export-data">Export Data (JSON)</button>
+            <button type="button" class="btn btn-secondary" id="btn-trigger-import">Import Backup</button>
+            <input type="file" id="import-data-file" accept=".json" style="display: none;">
+            
+            <button type="button" class="btn btn-danger" id="btn-clear-all-data">
+              Clear All Data
+            </button>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- TOASTS & ALERTS CONTAINER -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- IN-APP TASK REMINDER ALERTS overlay modal (gorgeous banner when active in app) -->
+  <div id="reminder-trigger-modal" class="modal-overlay reminder-alert-overlay">
+    <div class="modal-card modal-card-sm reminder-card">
+      <div class="reminder-glow"></div>
+      <div class="modal-body text-center">
+        <div class="reminder-bell-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="bell-ring-animation"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+        </div>
+        <h2>Task Reminder!</h2>
+        <h3 id="reminder-task-title" class="reminder-task-title">Complete Homework</h3>
+        <p id="reminder-task-desc" class="reminder-task-desc">No description</p>
+        
+        <input type="hidden" id="reminder-task-id">
+        
+        <div class="reminder-action-layout">
+          <button class="btn btn-primary btn-block" id="btn-reminder-complete">Mark Complete</button>
+          <div class="form-row">
+            <button class="btn btn-secondary flex-1" id="btn-reminder-snooze-1h">Snooze 1h</button>
+            <button class="btn btn-secondary flex-1" id="btn-reminder-snooze-1d">Snooze 1d</button>
+          </div>
+          <button class="btn btn-text btn-block" id="btn-reminder-dismiss">Dismiss</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- AUDIO ASSETS for Notifications (using synthesis/Web Audio API if audio file is not found, ensuring it works offline-first and offline-only without network dependencies) -->
+  <audio id="audio-bell" preload="auto" style="display: none;"></audio>
+
+  <!-- Developer Testing Terminal -->
+  <div class="dev-terminal" id="dev-terminal">
+    <div class="dev-header">
+      <span>FocusTask Automated Verification Suite</span>
+      <button class="dev-close-btn" id="btn-close-dev-terminal">&times;</button>
+    </div>
+    <div class="dev-body" id="dev-log">
+      Press Ctrl+Shift+T to trigger test runs.
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+  
+</body>
+</html>
